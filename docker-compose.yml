@@ -13,6 +13,24 @@ services:
       timeout: 5s
       retries: 10
 
+  auth:
+    build: ../auth-service
+    env_file: ../auth-service/.env
+    environment:
+      DB_HOST: db
+      PORT: "8081"
+      FRONTEND_URL: http://localhost:3000
+    ports:
+      - "8081:8081"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8081/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   be:
     build: ./be
     env_file: ./be/.env
@@ -27,6 +45,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      auth:
+        condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/health || exit 1"]
       interval: 10s
@@ -38,6 +58,7 @@ services:
       context: ./fe
       args:
         VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8080}
+        VITE_AUTH_BASE_URL: ${VITE_AUTH_BASE_URL:-http://localhost:8081}
     ports:
       - "3000:80"
     depends_on:
