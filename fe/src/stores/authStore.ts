@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { AuthState, LoginResponse } from '../types';
-import { apiUrl } from '../lib/apiBase';
+import { authApiUrl } from '../lib/apiBase';
 
 interface AuthStore extends AuthState {
   login: (email: string, password: string) => Promise<void>;
@@ -54,7 +54,7 @@ export const useAuthStore = create<AuthStore>()(
         set({ isLoading: true, error: null });
 
         try {
-          const res = await postJson(apiUrl('/auth/login'), { email, password });
+          const res = await postJson(authApiUrl('/login'), { email, password });
 
           if (!res.ok) {
             const message =
@@ -94,7 +94,7 @@ export const useAuthStore = create<AuthStore>()(
         set({ isLoading: true, error: null });
 
         try {
-          const res = await postJson(apiUrl('/auth/register'), {
+          const res = await postJson(authApiUrl('/register'), {
             email,
             password,
           });
@@ -118,7 +118,7 @@ export const useAuthStore = create<AuthStore>()(
       },
 
       forgotPassword: async (email) => {
-        const res = await postJson(apiUrl('/auth/forgot-password'), { email });
+        const res = await postJson(authApiUrl('/forgot-password'), { email });
 
         if (!res.ok) {
           throw new Error(
@@ -136,7 +136,7 @@ export const useAuthStore = create<AuthStore>()(
       },
 
       resetPassword: async (token, password) => {
-        const res = await postJson(apiUrl('/auth/reset-password'), {
+        const res = await postJson(authApiUrl('/reset-password'), {
           token,
           password,
         });
@@ -156,7 +156,7 @@ export const useAuthStore = create<AuthStore>()(
 
         let res: Response;
         try {
-          res = await fetch(apiUrl('/auth/change-password'), {
+          res = await fetch(authApiUrl('/change-password'), {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
