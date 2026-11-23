@@ -14,15 +14,10 @@ import (
 const defaultJWTSecret = "your-super-secret-jwt-key-change-in-production"
 
 type Config struct {
-	DatabaseURL  string
-	Port         string
-	JWTSecret    string
-	SMTPHost     string
-	SMTPPort     int
-	SMTPUser     string
-	SMTPPassword string
-	SMTPFrom     string
-	FrontendURL  string
+	DatabaseURL string
+	Port        string
+	JWTSecret   string
+	FrontendURL string
 
 	LLMBaseURL        string
 	LLMModel          string
@@ -52,11 +47,6 @@ func Load() (*Config, error) {
 		databaseURL = fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=disable", dbUser, dbPassword, dbHost, dbPort, dbName)
 	}
 
-	smtpPort, err := strconv.Atoi(getEnv("SMTP_PORT", "587"))
-	if err != nil {
-		smtpPort = 587
-	}
-
 	llmTimeout, err := strconv.Atoi(getEnv("LLM_TIMEOUT_SECONDS", "60"))
 	if err != nil || llmTimeout <= 0 {
 		llmTimeout = 60
@@ -81,15 +71,10 @@ func Load() (*Config, error) {
 	}
 
 	cfg := &Config{
-		DatabaseURL:  databaseURL,
-		Port:         port,
-		JWTSecret:    os.Getenv("JWT_SECRET"),
-		SMTPHost:     getEnv("SMTP_HOST", "smtp.gmail.com"),
-		SMTPPort:     smtpPort,
-		SMTPUser:     os.Getenv("SMTP_USER"),
-		SMTPPassword: os.Getenv("SMTP_PASSWORD"),
-		SMTPFrom:     getEnv("SMTP_FROM", "noreply@goskeleton.local"),
-		FrontendURL:  getEnv("FRONTEND_URL", "http://localhost:3000"),
+		DatabaseURL: databaseURL,
+		Port:        port,
+		JWTSecret:   os.Getenv("JWT_SECRET"),
+		FrontendURL: getEnv("FRONTEND_URL", "http://localhost:3000"),
 
 		LLMBaseURL:        getEnv("LLM_BASE_URL", "https://api.cfrouter.com/v1"),
 		LLMModel:          getEnv("LLM_MODEL", "deepseek-v4.1-flash-1017"),

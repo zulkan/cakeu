@@ -106,14 +106,14 @@ var pngUpload = append([]byte("\x89PNG\r\n\x1a\n"), bytes.Repeat([]byte{0x01}, 1
 
 func newAttachmentTestHandler(attachments httpserver.AttachmentService) http.Handler {
 	return httpserver.NewHandler(
-		service.NewHealth(nil), nil, &fakeAccountService{}, &fakeCategoryService{}, &fakeTransactionService{},
+		service.NewHealth(nil), &fakeAccountService{}, &fakeCategoryService{}, &fakeTransactionService{},
 		nil, service.ImportModeAI, nil, nil, nil, nil, attachments, testJWTSecret, nil,
 	)
 }
 
 func newAttachmentCascadeHandler(attachments httpserver.AttachmentService, transactions httpserver.TransactionService, accounts httpserver.AccountService) http.Handler {
 	return httpserver.NewHandler(
-		service.NewHealth(nil), nil, accounts, &fakeCategoryService{}, transactions,
+		service.NewHealth(nil), accounts, &fakeCategoryService{}, transactions,
 		nil, service.ImportModeAI, nil, nil, nil, nil, attachments, testJWTSecret, nil,
 	)
 }

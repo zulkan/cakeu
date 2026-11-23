@@ -331,11 +331,11 @@ func newTestHandler(accounts *fakeAccountService, categories *fakeCategoryServic
 }
 
 func newTestHandlerWithImports(accounts *fakeAccountService, categories *fakeCategoryService, transactions *fakeTransactionService, imports httpserver.ImportService, origins []string) http.Handler {
-	return httpserver.NewHandler(service.NewHealth(nil), nil, accounts, categories, transactions, imports, service.ImportModeAI, nil, nil, nil, nil, nil, testJWTSecret, origins)
+	return httpserver.NewHandler(service.NewHealth(nil), accounts, categories, transactions, imports, service.ImportModeAI, nil, nil, nil, nil, nil, testJWTSecret, origins)
 }
 
 func newTestHandlerWithImportMode(imports httpserver.ImportService, importMode service.ImportMode, origins []string) http.Handler {
-	return httpserver.NewHandler(service.NewHealth(nil), nil, &fakeAccountService{}, &fakeCategoryService{}, &fakeTransactionService{}, imports, importMode, nil, nil, nil, nil, nil, testJWTSecret, origins)
+	return httpserver.NewHandler(service.NewHealth(nil), &fakeAccountService{}, &fakeCategoryService{}, &fakeTransactionService{}, imports, importMode, nil, nil, nil, nil, nil, testJWTSecret, origins)
 }
 
 func signToken(t *testing.T, secret string, userID uuid.UUID) string {

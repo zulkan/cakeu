@@ -73,20 +73,6 @@ func main() {
 
 	healthService := service.NewHealth(dbClient)
 
-	// Setup auth dependencies
-	userRepo := db.NewUserRepo(dbClient.Pool())
-	tokenRepo := db.NewTokenRepo(dbClient.Pool())
-	emailConfig := service.EmailConfig{
-		Host:        cfg.SMTPHost,
-		Port:        cfg.SMTPPort,
-		Username:    cfg.SMTPUser,
-		Password:    cfg.SMTPPassword,
-		From:        cfg.SMTPFrom,
-		FrontendURL: cfg.FrontendURL,
-	}
-	emailService := service.NewEmailService(emailConfig, logger)
-	authService := service.NewAuthService(userRepo, tokenRepo, emailService, cfg.JWTSecret)
-
 	// Setup finance dependencies
 	accountRepo := db.NewAccountRepo(dbClient.Pool())
 	categoryRepo := db.NewCategoryRepo(dbClient.Pool())
@@ -125,7 +111,6 @@ func main() {
 
 	handler := httpserver.NewHandler(
 		healthService,
-		authService,
 		accountService,
 		categoryService,
 		transactionService,

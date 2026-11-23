@@ -91,7 +91,7 @@ func (f *fakeChatService) Clear(ctx context.Context, userID uuid.UUID) error {
 }
 
 func newChatTestHandler(chat httpserver.ChatService) http.Handler {
-	return httpserver.NewHandler(service.NewHealth(nil), nil, nil, nil, nil, nil, service.ImportModeAI, nil, nil, nil, chat, nil, testJWTSecret, nil)
+	return httpserver.NewHandler(service.NewHealth(nil), nil, nil, nil, nil, service.ImportModeAI, nil, nil, nil, chat, nil, testJWTSecret, nil)
 }
 
 func TestChatReturnsReply(t *testing.T) {

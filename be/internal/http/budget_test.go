@@ -48,7 +48,7 @@ func (f *fakeBudgetRepoHTTP) SpentByCategory(ctx context.Context, userID uuid.UU
 
 func newBudgetTestHandler(repo *fakeBudgetRepoHTTP) http.Handler {
 	return httpserver.NewHandler(
-		service.NewHealth(nil), nil, nil, nil, nil, nil, service.ImportModeAI,
+		service.NewHealth(nil), nil, nil, nil, nil, service.ImportModeAI,
 		service.NewBudgetService(repo), nil, nil, nil, nil, testJWTSecret, nil,
 	)
 }
