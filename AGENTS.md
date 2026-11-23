@@ -10,9 +10,8 @@ Backend commands must run with cwd `be/`; the repo root has no `go.mod`, so `go 
 cd be
 go build ./...                              # wiring lives in cmd/server
 go test ./...                               # unit tests only; no Postgres needed
-go test ./internal/service -run TestLogin   # single test
+go test ./internal/service -run TestUpload  # single test
 go vet ./...
-go run ./cmd/resetpassword -email user@example.com   # set a password directly; prompts on stdin
 ```
 
 No Makefile or Go lint config — `gofmt` is the only formatting rule. CI: `.github/workflows/ci.yml` runs gofmt/vet/build/test for the backend and npm lint/vitest/build for the frontend.
@@ -30,8 +29,9 @@ npm run build                                          # tsc -b && vite build
 
 - `be/cmd/server/main.go` is the only entrypoint: godotenv → config → slog logger → pgx pool → **auto-runs migrations** → services → handler → graceful shutdown. A running Postgres with `uuid-ossp` available is required just to boot.
 - Run the binary from `be/`: `.env`, `internal/migrations` (`file://internal/migrations`) and `logs/` are resolved relative to cwd. `be/logs/app.log` is append-only JSON; logs also go to stderr.
-- Routes are plain `http.ServeMux` in `be/internal/http/server.go`: public `POST /api/auth/register`, `/api/auth/login`, `/api/auth/forgot-password`, `/api/auth/reset-password`, plus `/health` and `/swagger/`; `POST /api/auth/change-password` is the only `/api/auth/*` route behind `JWTAuth`. Everything else under `/api/` (accounts, categories, transactions, dashboard, CSV export/import, chat) is wrapped in `JWTAuth`; `CORS(allowedOrigins)` wraps the whole mux. Auth lives under `/api/auth/*` rather than at the root because the Vite dev proxy would otherwise swallow the SPA's `/login` and `/reset-password` page routes on direct navigation.
-- Auth hardening: login is rate limited to 10 attempts per 15 minutes per IP+email; registration, reset-password and change-password enforce 8–72 byte passwords; `JWT_SECRET` is required at startup — empty or the old placeholder value aborts startup, and a secret shorter than 32 characters logs a warning.
+- Routes are plain `http.ServeMux` in `be/internal/http/server.go`: `/health` and `/swagger/` are public, while everything under `/api/` (accounts, categories, transactions, dashboard, CSV export/import, chat) is wrapped in `JWTAuth`; `CORS(allowedOrigins)` wraps the whole mux. Cakeu serves no `/api/auth/*` routes anymore — auth runs in the separate service at `~/Projects/auth-service`.
+- Auth boundary: Cakeu only verifies tokens. `JWTAuth` accepts HS256 only and validates with the shared `JWT_SECRET`, which must be the same value the auth service signs with. Register, login, forgot-password, reset-password and change-password all live in the auth service (`~/Projects/auth-service`). `JWT_SECRET` is still required at Cakeu startup — empty or the old placeholder value aborts startup, and a secret shorter than 32 characters logs a warning.
+- Migrations are split: the auth service owns `001_create_users_and_password_reset`, and Cakeu's `be/internal/migrations` starts at `002` against the same database. `docker-compose.yml` runs the auth service as `auth` on 8081 (built from `../auth-service`), and `be` depends on its healthcheck so both migration sets apply in order on a fresh database.
 - Categories: `PATCH /api/categories/{id}` updates only `name` and `color` (sending `type` returns 400); `DELETE /api/categories/{id}` returns 409 when transactions still reference the category instead of cascading.
 - Migration 006 adds a `(user_id, date)` index on `transactions`.
 - Accounts are ledger-backed (migration 005): `transactions.kind` is `normal|opening|adjustment`; `accounts.balance` no longer exists in the DB and every account read derives `balance`, `opening_balance` and `entry_count` from the ledger. `POST /api/accounts` takes `opening_balance` (negative allowed for credit cards); `PATCH /api/accounts/{id}` accepts only name/currency (a `balance` field returns 400) and currency is locked once `entry_count > 0`; `POST /api/accounts/{id}/adjustments` records a locked adjustment entry. Opening/adjustment entries are visible in history but excluded from reports, budgets, dashboard monthly totals/recent list, and CSV export.
@@ -45,10 +45,10 @@ npm run build                                          # tsc -b && vite build
 - Reports: `GET /api/reports/cashflow|categories|merchants?from=YYYY-MM-DD&to=YYYY-MM-DD`; ranges are expanded to whole UTC months, capped at 24 months, and invalid ranges return 400. Reports use `kind = 'normal'` only and still aggregate across currencies.
 - Mutating endpoints are scoped by `user_id` in SQL, not just by record id, so a caller cannot delete or update another user's records.
 - `/health` returns 403 for any non-loopback `RemoteAddr` (intentional), so remote/container health checks fail while local ones pass.
-- Dependency direction is deliberately inverted: `be/internal/db/repository.go` imports `goskeleton/internal/service` to compile-check the `UserRepository`/`TokenRepository` interfaces and reuse sentinel errors (`ErrEmailExists`, `ErrInvalidToken`, …). Define new interfaces/sentinels in `service`, not `db`, or you create an import cycle.
-- Config (`be/internal/config/config.go`): `DATABASE_URL`, or `DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME` (defaults `root/example/goskeleton` at localhost:5432); `PORT` (8080), `JWT_SECRET`, `SMTP_HOST/PORT/USER/PASSWORD/FROM`, `FRONTEND_URL` (defined but unused), `LLM_BASE_URL`/`LLM_MODEL`/`LLM_API_KEY`/`LLM_TIMEOUT_SECONDS`/`LLM_MAX_TOKENS`, and `SMART_IMPORT_MODE`/`SMART_IMPORT_SAMPLE_ROWS`. `.env` is optional.
+- Dependency direction is deliberately inverted: `be/internal/db` imports `goskeleton/internal/service` to compile-check the repository interfaces (`AccountRepository`, `CategoryRepository`, `TransactionRepository`) and reuse domain enums/sentinels (`TypeIncome`, `ErrAccountNameExists`, …). Define new interfaces/sentinels in `service`, not `db`, or you create an import cycle.
+- Config (`be/internal/config/config.go`): `DATABASE_URL`, or `DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME` (defaults `root/example/goskeleton` at localhost:5432); `PORT` (8080), `JWT_SECRET` (must match the auth service's value), `FRONTEND_URL` (drives CORS `allowedOrigins`), `LLM_BASE_URL`/`LLM_MODEL`/`LLM_API_KEY`/`LLM_TIMEOUT_SECONDS`/`LLM_MAX_TOKENS`, and `SMART_IMPORT_MODE`/`SMART_IMPORT_SAMPLE_ROWS`. SMTP is no longer read by Cakeu — email lives in the auth service. `.env` is optional.
 - Swagger: annotations are on the handlers, but `be/docs/docs.go` is only a package stub and no generated spec exists — `/swagger/` serves nothing until you run `swag init` from `be/`.
-- Handlers depend on small interfaces (`AuthService`, `HealthChecker`) and unit tests inject fakes; keep that seam instead of constructing services inside handlers.
+- Handlers depend on small interfaces (`AccountService`, `CategoryService`, `HealthChecker`, …) and unit tests inject fakes; keep that seam instead of constructing services inside handlers.
 
 ## Frontend
 
@@ -66,6 +66,5 @@ npm run build                                          # tsc -b && vite build
 
 ## Known gaps (don't assume these work)
 
-- Password-reset email delivery needs a Sumopod-verified sender domain. `SMTP_FROM=admin@zulkan.my.id` and all three DNS records are published (`v=DKIM1` at `trx_ke._domainkey`, root SPF including `spf.kirim.email`, and `sumo-verification=…`), yet Sumopod still answers `450 Relay failed: Custom sender domain ownership not verified` until the domain is marked Verified in Email SMTP → Custom Domain (click "Verify DNS settings"). Until then no reset email is delivered; blank the SMTP user/password to make the backend log the reset link at WARN instead — pull it from `be/logs/app.log` to test locally.
-- `ForgotPassword` rate limiting is in-memory and per-process, so it does not hold across multiple instances.
+- Password-reset email delivery lives in the auth service (`~/Projects/auth-service`), not Cakeu: SMTP configuration, the reset link, Sumopod custom-sender-domain verification, and the in-memory `ForgotPassword` rate limiter all moved there. Check that repo's notes when reset email fails.
 - Reports (cashflow/categories/merchants) and budgets still aggregate different currencies together; only the dashboard and transaction display are per-currency.
