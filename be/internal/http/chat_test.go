@@ -9,10 +9,10 @@ import (
 
 	"github.com/google/uuid"
 
-	httpserver "goskeleton/internal/http"
-	"goskeleton/internal/model"
-	"goskeleton/internal/service"
-	"goskeleton/internal/spreadsheet"
+	httpserver "catatku/internal/http"
+	"catatku/internal/model"
+	"catatku/internal/service"
+	"catatku/internal/spreadsheet"
 )
 
 type fakeChatService struct {

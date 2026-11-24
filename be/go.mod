@@ -1,4 +1,4 @@
-module goskeleton
+module catatku
 
 go 1.26
 

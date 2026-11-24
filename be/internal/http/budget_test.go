@@ -9,9 +9,9 @@ import (
 
 	"github.com/google/uuid"
 
-	httpserver "goskeleton/internal/http"
-	"goskeleton/internal/model"
-	"goskeleton/internal/service"
+	httpserver "catatku/internal/http"
+	"catatku/internal/model"
+	"catatku/internal/service"
 )
 
 type fakeBudgetRepoHTTP struct {

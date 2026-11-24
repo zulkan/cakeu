@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"goskeleton/internal/logging"
+	"catatku/internal/logging"
 )
 
 func TestNewLoggerCreatesLogFileAndWritesMessage(t *testing.T) {

@@ -10,8 +10,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"goskeleton/internal/model"
-	"goskeleton/internal/spreadsheet"
+	"catatku/internal/model"
+	"catatku/internal/spreadsheet"
 )
 
 var ErrInvalidMapping = errors.New("invalid import mapping")

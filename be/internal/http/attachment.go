@@ -10,8 +10,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"goskeleton/internal/model"
-	"goskeleton/internal/service"
+	"catatku/internal/model"
+	"catatku/internal/service"
 )
 
 // maxAttachmentUploadBytes bounds the whole multipart body, leaving room for

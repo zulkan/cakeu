@@ -10,8 +10,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"goskeleton/internal/model"
-	"goskeleton/internal/service"
+	"catatku/internal/model"
+	"catatku/internal/service"
 )
 
 var _ service.RecurringRepository = (*RecurringRepo)(nil)

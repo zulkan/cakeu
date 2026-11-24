@@ -9,8 +9,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"goskeleton/internal/llm"
-	"goskeleton/internal/model"
+	"catatku/internal/llm"
+	"catatku/internal/model"
 )
 
 var chatTools = []llm.Tool{

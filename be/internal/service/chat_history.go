@@ -1,6 +1,6 @@
 package service
 
-import "goskeleton/internal/model"
+import "catatku/internal/model"
 
 // estimateChatTokens approximates the conversation budget of a message:
 // roughly four ASCII characters per token, one token per non-ASCII rune,

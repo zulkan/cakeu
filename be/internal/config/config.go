@@ -40,7 +40,7 @@ func Load() (*Config, error) {
 	dbPort := getEnv("DB_PORT", "5432")
 	dbUser := getEnv("DB_USER", "root")
 	dbPassword := getEnv("DB_PASSWORD", "example")
-	dbName := getEnv("DB_NAME", "goskeleton")
+	dbName := getEnv("DB_NAME", "catatku")
 
 	databaseURL := os.Getenv("DATABASE_URL")
 	if databaseURL == "" {

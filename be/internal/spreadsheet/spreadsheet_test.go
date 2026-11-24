@@ -10,7 +10,7 @@ import (
 
 	"github.com/xuri/excelize/v2"
 
-	"goskeleton/internal/spreadsheet"
+	"catatku/internal/spreadsheet"
 )
 
 func writeWorkbook(t *testing.T, sheets map[string][][]any) *bytes.Reader {

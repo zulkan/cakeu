@@ -16,9 +16,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"goskeleton/internal/model"
-	"goskeleton/internal/service"
-	"goskeleton/internal/spreadsheet"
+	"catatku/internal/model"
+	"catatku/internal/service"
+	"catatku/internal/spreadsheet"
 )
 
 type AccountService interface {

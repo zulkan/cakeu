@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Two independent apps in one workspace: `be/` (Go 1.26 HTTP API, module `goskeleton`) and `fe/` (React 19 + Vite 8 + TS 6 SPA, branded "FinBank Portal"). They are **not wired together yet** — the SPA authenticates against mock data.
+Two independent apps in one workspace: `be/` (Go 1.26 HTTP API, module `catatku`) and `fe/` (React 19 + Vite 8 + TS 6 SPA, branded "FinBank Portal"). They are **not wired together yet** — the SPA authenticates against mock data.
 
 ## Commands
 
@@ -45,8 +45,8 @@ npm run build                                          # tsc -b && vite build
 - Reports: `GET /api/reports/cashflow|categories|merchants?from=YYYY-MM-DD&to=YYYY-MM-DD`; ranges are expanded to whole UTC months, capped at 24 months, and invalid ranges return 400. Reports use `kind = 'normal'` only and still aggregate across currencies.
 - Mutating endpoints are scoped by `user_id` in SQL, not just by record id, so a caller cannot delete or update another user's records.
 - `/health` returns 403 for any non-loopback `RemoteAddr` (intentional), so remote/container health checks fail while local ones pass.
-- Dependency direction is deliberately inverted: `be/internal/db` imports `goskeleton/internal/service` to compile-check the repository interfaces (`AccountRepository`, `CategoryRepository`, `TransactionRepository`) and reuse domain enums/sentinels (`TypeIncome`, `ErrAccountNameExists`, …). Define new interfaces/sentinels in `service`, not `db`, or you create an import cycle.
-- Config (`be/internal/config/config.go`): `DATABASE_URL`, or `DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME` (defaults `root/example/goskeleton` at localhost:5432); `PORT` (8080), `JWT_SECRET` (must match the auth service's value), `FRONTEND_URL` (drives CORS `allowedOrigins`), `LLM_BASE_URL`/`LLM_MODEL`/`LLM_API_KEY`/`LLM_TIMEOUT_SECONDS`/`LLM_MAX_TOKENS`, and `SMART_IMPORT_MODE`/`SMART_IMPORT_SAMPLE_ROWS`. SMTP is no longer read by Cakeu — email lives in the auth service. `.env` is optional.
+- Dependency direction is deliberately inverted: `be/internal/db` imports `catatku/internal/service` to compile-check the repository interfaces (`AccountRepository`, `CategoryRepository`, `TransactionRepository`) and reuse domain enums/sentinels (`TypeIncome`, `ErrAccountNameExists`, …). Define new interfaces/sentinels in `service`, not `db`, or you create an import cycle.
+- Config (`be/internal/config/config.go`): `DATABASE_URL`, or `DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME` (defaults `root/example/catatku` at localhost:5432); `PORT` (8080), `JWT_SECRET` (must match the auth service's value), `FRONTEND_URL` (drives CORS `allowedOrigins`), `LLM_BASE_URL`/`LLM_MODEL`/`LLM_API_KEY`/`LLM_TIMEOUT_SECONDS`/`LLM_MAX_TOKENS`, and `SMART_IMPORT_MODE`/`SMART_IMPORT_SAMPLE_ROWS`. SMTP is no longer read by Cakeu — email lives in the auth service. `.env` is optional.
 - Swagger: annotations are on the handlers, but `be/docs/docs.go` is only a package stub and no generated spec exists — `/swagger/` serves nothing until you run `swag init` from `be/`.
 - Handlers depend on small interfaces (`AccountService`, `CategoryService`, `HealthChecker`, …) and unit tests inject fakes; keep that seam instead of constructing services inside handlers.
 

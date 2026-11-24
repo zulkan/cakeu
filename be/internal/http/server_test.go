@@ -6,8 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	httpserver "goskeleton/internal/http"
-	"goskeleton/internal/service"
+	httpserver "catatku/internal/http"
+	"catatku/internal/service"
 )
 
 func TestHealthEndpointReturnsOKStatus(t *testing.T) {

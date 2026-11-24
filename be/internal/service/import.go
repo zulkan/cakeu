@@ -15,7 +15,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"goskeleton/internal/model"
+	"catatku/internal/model"
 )
 
 // MaxImportRows caps how many data rows a single import may contain.

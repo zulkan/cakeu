@@ -8,7 +8,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"goskeleton/internal/model"
+	"catatku/internal/model"
 )
 
 func (s *ChatService) findAccount(ctx context.Context, userID uuid.UUID, name string) (*model.Account, error) {

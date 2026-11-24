@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"goskeleton/internal/attachment"
+	"catatku/internal/attachment"
 )
 
 func TestLocalStoreRoundTripsBytes(t *testing.T) {

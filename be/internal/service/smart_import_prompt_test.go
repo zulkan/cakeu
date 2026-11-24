@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"goskeleton/internal/model"
-	"goskeleton/internal/spreadsheet"
+	"catatku/internal/model"
+	"catatku/internal/spreadsheet"
 )
 
 func TestSampleRowNumbersStaysWithinBounds(t *testing.T) {

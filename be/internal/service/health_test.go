@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"goskeleton/internal/service"
+	"catatku/internal/service"
 )
 
 type fakePinger struct {

@@ -9,8 +9,8 @@ import (
 
 	httpSwagger "github.com/swaggo/http-swagger"
 
-	"goskeleton/internal/model"
-	"goskeleton/internal/service"
+	"catatku/internal/model"
+	"catatku/internal/service"
 )
 
 type HealthChecker interface {
@@ -18,9 +18,9 @@ type HealthChecker interface {
 }
 
 // NewHandler creates a new HTTP handler with all routes.
-// @title GoSkeleton API
+// @title Catatku API
 // @version 1.0
-// @description This is a sample GoSkeleton API with finance, chat, and reporting features.
+// @description This is the Catatku API with finance, chat, and reporting features.
 // @host localhost:8080
 // @BasePath /
 // @schemes http

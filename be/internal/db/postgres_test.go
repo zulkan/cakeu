@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"goskeleton/internal/db"
+	"catatku/internal/db"
 )
 
 type fakePool struct {

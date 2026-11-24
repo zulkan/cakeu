@@ -8,9 +8,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"goskeleton/internal/llm"
-	"goskeleton/internal/model"
-	"goskeleton/internal/spreadsheet"
+	"catatku/internal/llm"
+	"catatku/internal/model"
+	"catatku/internal/spreadsheet"
 )
 
 const (

@@ -10,9 +10,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"goskeleton/internal/llm"
-	"goskeleton/internal/model"
-	"goskeleton/internal/service"
+	"catatku/internal/llm"
+	"catatku/internal/model"
+	"catatku/internal/service"
 )
 
 type fakeLLMClient struct {

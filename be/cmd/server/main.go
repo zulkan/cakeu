@@ -14,14 +14,14 @@ import (
 
 	"github.com/joho/godotenv"
 
-	_ "goskeleton/docs"
-	attachmentstore "goskeleton/internal/attachment"
-	appconfig "goskeleton/internal/config"
-	"goskeleton/internal/db"
-	httpserver "goskeleton/internal/http"
-	"goskeleton/internal/llm"
-	"goskeleton/internal/logging"
-	"goskeleton/internal/service"
+	_ "catatku/docs"
+	attachmentstore "catatku/internal/attachment"
+	appconfig "catatku/internal/config"
+	"catatku/internal/db"
+	httpserver "catatku/internal/http"
+	"catatku/internal/llm"
+	"catatku/internal/logging"
+	"catatku/internal/service"
 )
 
 func main() {

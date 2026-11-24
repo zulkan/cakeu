@@ -10,7 +10,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"goskeleton/internal/model"
+	"catatku/internal/model"
 )
 
 var (

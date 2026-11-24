@@ -12,8 +12,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"goskeleton/internal/model"
-	"goskeleton/internal/service"
+	"catatku/internal/model"
+	"catatku/internal/service"
 )
 
 type fakeAttachmentRepo struct {

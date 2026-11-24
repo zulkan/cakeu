@@ -17,10 +17,10 @@ import (
 	"github.com/google/uuid"
 	"github.com/xuri/excelize/v2"
 
-	httpserver "goskeleton/internal/http"
-	"goskeleton/internal/model"
-	"goskeleton/internal/service"
-	"goskeleton/internal/spreadsheet"
+	httpserver "catatku/internal/http"
+	"catatku/internal/model"
+	"catatku/internal/service"
+	"catatku/internal/spreadsheet"
 )
 
 const testJWTSecret = "test-secret"

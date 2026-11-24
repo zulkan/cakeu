@@ -9,7 +9,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"goskeleton/internal/model"
+	"catatku/internal/model"
 )
 
 func (s *ChatService) setBudget(ctx context.Context, userID uuid.UUID, rawArgs string) (string, string, *model.ChatPendingAction, error) {

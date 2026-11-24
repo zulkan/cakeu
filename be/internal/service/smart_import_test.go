@@ -8,10 +8,10 @@ import (
 
 	"github.com/google/uuid"
 
-	"goskeleton/internal/llm"
-	"goskeleton/internal/model"
-	"goskeleton/internal/service"
-	"goskeleton/internal/spreadsheet"
+	"catatku/internal/llm"
+	"catatku/internal/model"
+	"catatku/internal/service"
+	"catatku/internal/spreadsheet"
 )
 
 type stubImportLLM struct {

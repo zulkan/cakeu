@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"goskeleton/internal/model"
-	"goskeleton/internal/service"
-	"goskeleton/internal/spreadsheet"
+	"catatku/internal/model"
+	"catatku/internal/service"
+	"catatku/internal/spreadsheet"
 )
 
 // januariTable mirrors the shape of the real "budgeting 2026.xlsx" sheet:
